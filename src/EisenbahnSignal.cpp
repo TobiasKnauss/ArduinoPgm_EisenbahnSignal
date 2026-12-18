@@ -1,3 +1,5 @@
+#include <Arduino.h>
+
 const int DI_Halt    = 19;
 const int DI_Langsam = 18;
 const int DI_Fahrt   = 17;
@@ -24,9 +26,9 @@ enum EnumStatus
 
 int m_InputButtonsPressed = 0;
 EnumStatus m_Status = Status_Halt;
-int m_geschwindigkeit = -1;
+int m_Geschwindigkeit = -1;
 
-void setup()
+void setup ()
 {
   pinMode (DI_Halt,    INPUT);
   pinMode (DI_Langsam, INPUT);
@@ -49,7 +51,7 @@ void setup()
   digitalWrite (DO_Rot, HIGH);
 }
 
-void loop()
+void loop ()
 {
   int inputButtonsPressed = digitalRead (DI_Halt)
                           + digitalRead (DI_Langsam) * 2
@@ -58,9 +60,9 @@ void loop()
   m_InputButtonsPressed = inputButtonsPressed;
   if (inputButtonsPressed == 0 || isSameInputs)
     return;
-    
+
   EnumStatus neuerStatus = m_Status;
-  int geschwindigkeit = m_geschwindigkeit;
+  int geschwindigkeit = m_Geschwindigkeit;
 
   if (m_InputButtonsPressed & 0x1)
     neuerStatus = Status_Halt;
@@ -74,7 +76,7 @@ void loop()
   {
     m_Status = neuerStatus;
     geschwindigkeit = -1;
-    
+
     // setze Signalfarben
     digitalWrite (DO_Rot,   m_Status == Status_Halt);
     digitalWrite (DO_Gelb,  m_Status == Status_Langsam);
@@ -87,7 +89,7 @@ void loop()
     if (!isStatusChanged)
       geschwindigkeit = (geschwindigkeit + 2) % 2 - 1;  // Wechsel zwischen 0 und -1
     break;
-    
+
   case Status_Langsam:
     if (!isStatusChanged)
     {
@@ -96,13 +98,16 @@ void loop()
         geschwindigkeit = -1;
     }
     break;
+
+  case Status_Fahrt:
+    break;
   }
-  
+
   // setze Geschwindigkeitsanzeige
-  if (geschwindigkeit != m_geschwindigkeit)
+  if (geschwindigkeit != m_Geschwindigkeit)
   {
-    m_geschwindigkeit = geschwindigkeit;
-    int s = m_geschwindigkeit;
+    m_Geschwindigkeit = geschwindigkeit;
+    int s = m_Geschwindigkeit;
     digitalWrite (DO_Segment_Oben,        s==0 ||         s==2 || s==3 ||         s==5 || s==6 || s==7 || s==8 || s==9);
     digitalWrite (DO_Segment_LinksOben,   s==0 ||                         s==4 || s==5 || s==6 ||         s==8 || s==9);
     digitalWrite (DO_Segment_RechtsOben,  s==0 || s==1 || s==2 || s==3 || s==4 ||                 s==7 || s==8 || s==9);
